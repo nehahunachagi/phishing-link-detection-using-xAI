@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cyber Phishing Detector</title>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+:root {
+  --bg1: #020617;
+  --bg2: #0f172a;
+  --accent: #22d3ee;
+  --accent2: #38bdf8;
+  --text: #e2e8f0;
+  --safe: #10b981;
+  --medium: #fbbf24;
+  --high: #ef4444;
+}
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle at top, var(--bg2) 0%, var(--bg1) 100%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 50px;
+  border-bottom: 1px solid rgba(56,189,248,0.2);
+}
+h1 {
+  font-size: 1.8rem;
+  color: var(--accent2);
+  text-shadow: 0 0 8px var(--accent2);
+  letter-spacing: 0.5px;
+}
+.toggle-btn {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.toggle-btn:hover { background: var(--accent); color: var(--bg1); }
+.container { text-align: center; margin-top: 30px; }
+.panel {
+  background: rgba(30,41,59,0.7);
+  border: 1px solid rgba(56,189,248,0.3);
+  border-radius: 16px;
+  padding: 40px 30px;
+  margin: auto;
+  width: 85%;
+  max-width: 900px;
+  box-shadow: 0 0 25px rgba(56,189,248,0.25);
+}
+input {
+  padding: 14px;
+  width: 75%;
+  border-radius: 8px;
+  border: 1px solid rgba(56,189,248,0.4);
+  font-size: 1rem;
+  margin-top: 15px;
+  background: #1e293b;
+  color: var(--text);
+}
+button {
+  margin-top: 20px;
+  padding: 12px 28px;
+  font-size: 1.1rem;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+button:hover { opacity: 0.9; transform: scale(1.03); }
+#output { margin-top: 25px; padding: 22px; border-radius: 12px; font-size: 1rem; text-align: left; }
+.safe { border-left: 5px solid var(--safe); background: rgba(16,185,129,0.1); }
+.medium { border-left: 5px solid var(--medium); background: rgba(251,191,36,0.1); }
+.high { border-left: 5px solid var(--high); background: rgba(239,68,68,0.1); }
+footer { text-align: center; padding: 30px; color: #94a3b8; font-size: 0.9rem; }
+.learn-section { margin-top: 40px; text-align: left; background: rgba(16,24,39,0.7); padding: 25px; border-radius: 16px; }
+.learn-section h2 { color: var(--accent2); text-shadow: 0 0 6px var(--accent2); margin-bottom: 15px; }
+.learn-section h3 { color: var(--accent); margin-top: 15px; margin-bottom: 5px; }
+.learn-section ul { margin-left: 20px; }
+</style>
+</head>
+
+<body>
+<header>
+  <h1>🛡️ Cyber Phishing Detector</h1>
+  <button id="themeToggle" class="toggle-btn">☀️ Light Mode</button>
+</header>
+
+<div class="container">
+  <div class="panel">
+    <h2>Analyze Suspicious URLs Instantly</h2>
+    <p>Paste any website link below to scan for phishing patterns using AI.</p>
+
+    <input id="urlInput" placeholder="https://example.com or http://suspicious-site.com" />
+    <br />
+    <button id="checkBtn">🔍 Scan Now</button>
+    <button id="deepBtn" style="margin-left:10px;">🕵️ Deep Scan (HTML)</button>
+
+    <div id="output"></div>
+    <button id="downloadBtn" style="display:none; margin-top:15px;">📄 Download Report</button>
+
+    <div id="shapChartContainer" style="display:none; margin-top:30px; text-align:center;">
+      <h3 style="color:#9bdff8;">🧠 Why this URL is Classified</h3>
+      <div style="max-width:300px; margin:auto;">
+        <canvas id="shapPieChart"></canvas>
+      </div>
+      <p id="shapSummary" style="color:#cbd5e1; margin-top:10px; font-size:0.95rem;"></p>
+    </div>
+
+    <hr style="margin:30px 0; border:0.5px solid rgba(56,189,248,0.2)" />
+    <h3>🕓 Scan History</h3>
+    <table id="historyTable" style="width:100%; margin-top:10px; border-collapse: collapse; color:#e2e8f0;">
+      <thead>
+        <tr style="border-bottom:1px solid rgba(56,189,248,0.3);">
+          <th style="padding:6px;">#</th>
+          <th style="padding:6px;">URL</th>
+          <th style="padding:6px;">Verdict</th>
+          <th style="padding:6px;">Risk</th>
+          <th style="padding:6px;">Confidence</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+
+    <div class="learn-section">
+      <h2>📚 Learn</h2>
+      <h3>1. Instructions</h3>
+      <ul>
+        <li>Paste a URL into the input field and click "Scan Now".</li>
+        <li>Use "Deep Scan" to analyze the page HTML for extra clues.</li>
+        <li>Check the risk scoring and reasons to stay safe online.</li>
+      </ul>
+      <h3>2. Phishing of the Week</h3>
+      <ul id="phishingOfWeek">
+        <li>Example: http://login-paypal-security.com</li>
+      </ul>
+      <h3>📞 Helpline & Quick Safety</h3>
+      <ul>
+        <li>Phone: 1800-CYBERHELP</li>
+        <li>Email: report@cybercrime.gov</li>
+        <li>File complaint: <a href="https://cybercrime.gov.in" target="_blank">Official Link</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const toggleBtn = document.getElementById('themeToggle');
+let dark = true;
+toggleBtn.addEventListener('click', () => {
+  document.body.style.background = dark
+    ? 'linear-gradient(to bottom, #e0f2fe, #f0f9ff)'
+    : 'radial-gradient(circle at top, var(--bg2) 0%, var(--bg1) 100%)';
+  document.body.style.color = dark ? '#0f172a' : 'var(--text)';
+  toggleBtn.textContent = dark ? '🌙 Dark Mode' : '☀️ Light Mode';
+  dark = !dark;
+});
+
+document.getElementById('checkBtn').addEventListener('click', doCheck);
+document.getElementById('deepBtn').addEventListener('click', doDeepScan);
+document.getElementById('urlInput').addEventListener('keydown', e => { if(e.key==='Enter') doCheck(); });
+
+async function doCheck(){ await scanURL(false); }
+async function doDeepScan(){ await scanURL(true); }
+
+async function scanURL(deep=false){
+  const url = document.getElementById('urlInput').value.trim();
+  if(!url) return alert('Please enter a URL');
+  const out = document.getElementById('output');
+  out.innerHTML = `<i>${deep ? 'Running Deep Scan...' : 'Scanning...'}</i>`;
+  const resp = await fetch(deep ? '/deep_check' : '/check', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url})
+  });
+  const data = await resp.json();
+  handleResult(data, resp.ok);
+}
+
+function handleResult(data, ok){
+  const out = document.getElementById('output');
+  if(ok && data.verdict){
+    let riskClass = "safe";
+    let message = "";
+    const phishPercent = (data.confidence * 100).toFixed(1);
+    const safePercent = (100 - data.confidence * 100).toFixed(1);
+
+    if(data.verdict === "phishing"){
+      if(phishPercent >= 95) message = `🚨 This website is almost certainly a PHISHING site (${phishPercent}% phishing confidence).`;
+      else if(phishPercent >= 85) message = `⚠️ This website is likely a phishing site (${phishPercent}% phishing confidence).`;
+      else message = `⚠️ This website shows signs of phishing (${phishPercent}% phishing confidence).`;
+      riskClass = "high";
+    } else {
+      if(safePercent >= 95) message = `🟢 This website is ${safePercent}% SAFE and trustworthy.`;
+      else if(safePercent >= 80) message = `✅ This website appears safe (${safePercent}% safety confidence).`;
+      else message = `⚠️ This website seems possibly safe (${safePercent}% safety confidence). Double-check before using.`;
+      riskClass = "safe";
+    }
+
+    out.className = riskClass;
+    out.innerHTML = `
+      <b>🔗 URL:</b> ${data.url}<br>
+      <b>🧠 Verdict:</b> ${data.verdict.toUpperCase()}<br>
+      <b>📊 Result:</b> ${message}<br>
+      <b>📋 Reasons:</b> ${data.reasons?.join(', ') || 'No suspicious features detected.'}
+    `;
+
+    addToHistory(data.url, data.verdict, riskClass.toUpperCase(), data.confidence);
+    requestExplain(data.url);
+    document.getElementById('downloadBtn').style.display='inline-block';
+    window.latestScan=data;
+  } else {
+    out.innerHTML='❌ Error: '+(data.error||'Failed to scan.');
+  }
+}
+
+async function requestExplain(url){
+  const r = await fetch('/explain', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url})});
+  if(!r.ok) return;
+  const j = await r.json();
+  const exp = j.explanation || [];
+  const shapDiv = document.getElementById('shapChartContainer');
+  const shapSummary = document.getElementById('shapSummary');
+  if(!exp.length){ shapDiv.style.display='none'; return; }
+  shapDiv.style.display='block';
+  const labels=exp.map(e=>e.feature);
+  const values=exp.map(e=>Math.abs(e.contribution));
+  const ctx=document.getElementById('shapPieChart').getContext('2d');
+  if(window.shapChart) window.shapChart.destroy();
+  window.shapChart=new Chart(ctx,{
+    type:'pie',
+    data:{labels,datasets:[{data:values,backgroundColor:['#3b82f6','#22d3ee','#10b981','#f59e0b','#ef4444','#8b5cf6']}]},
+    options:{plugins:{legend:{position:'bottom',labels:{color:'#e2e8f0',font:{size:13}}}}}
+  });
+  const top=exp.reduce((a,b)=>Math.abs(a.contribution)>Math.abs(b.contribution)?a:b);
+  shapSummary.innerText=`Top contributing feature: "${top.feature}" with impact ${(Math.abs(top.contribution)*100).toFixed(1)}%.`;
+  window.latestTopFeature=top.feature;
+}
+
+let historyList=[];
+function addToHistory(url, verdict, risk, confidence){
+  historyList.push({url,verdict,risk,confidence});
+  if(historyList.length>10) historyList.shift();
+  updateHistoryTable();
+}
+function updateHistoryTable(){
+  const tbody=document.getElementById('historyBody');
+  tbody.innerHTML=historyList.map((h,i)=>`
+    <tr style="border-bottom:1px solid rgba(56,189,248,0.1);">
+      <td style="padding:6px;">${i+1}</td>
+      <td style="padding:6px; word-break:break-all;">${h.url}</td>
+      <td style="padding:6px; color:${h.verdict==='phishing'?'#ef4444':'#10b981'};">${h.verdict.toUpperCase()}</td>
+      <td style="padding:6px;">${h.risk}</td>
+      <td style="padding:6px;">${(h.confidence*100).toFixed(1)}%</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('downloadBtn').addEventListener('click', async ()=>{
+  if(!window.latestScan) return alert("Please run a scan first.");
+  const chartCanvas=document.getElementById('shapPieChart');
+  const chartImg=chartCanvas.toDataURL('image/png');
+  generatePDFReport(window.latestScan, window.latestTopFeature, chartImg);
+});
+
+async function generatePDFReport(data, topFeature, chartImg){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF();
+  doc.setFillColor(15,23,42);
+  doc.rect(0,0,210,30,"F");
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(18);
+  doc.setTextColor(56,189,248);
+  doc.text("🛡️ Cyber Phishing Detector",15,20);
+  doc.setFontSize(14);
+  let y=50;
+  const confidencePercent=(data.confidence*100).toFixed(1);
+  const confidenceText=data.verdict==="phishing"
+    ? `${confidencePercent}% Phishing Confidence`
+    : `${(100 - confidencePercent).toFixed(1)}% Safety Confidence`;
+  const items=[
+    ["Date & Time",new Date().toLocaleString()],
+    ["URL Scanned",data.url],
+    ["Verdict",data.verdict.toUpperCase()],
+    ["Confidence",confidenceText],
+    ["Top Feature",topFeature||"N/A"]
+  ];
+  items.forEach(([label,value])=>{
+    doc.setTextColor(56,189,248); doc.text(`${label}:`,15,y);
+    doc.setTextColor(0); doc.text(String(value),75,y); y+=10;
+  });
+  if(chartImg) doc.addImage(chartImg,'PNG',40,y+10,130,80);
+  doc.save("Phishing_Report.pdf");
+}
+</script>
+</body>
+</html>

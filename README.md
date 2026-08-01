@@ -51,7 +51,7 @@ Phishing Project/
 Clone the repository:
 
 ```bash
-git clone https://github.com/sukrutakulkarni70-create/phishing-link-detection-using-xAI.git
+git clone https://github.com/nehahunachagi-create/phishing-link-detection-using-xAI.git
 ```
 
 Go into the project folder:

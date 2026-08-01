@@ -91,6 +91,6 @@ The project uses **SHAP (SHapley Additive Explanations)** to explain which URL f
 
 ## 👩‍💻 Author
 
-**Sukruta Kulkarni**
+**Neha Hunachagi**
 
-GitHub: https://github.com/Sukruta16
+GitHub: https://github.com/nehahunachagi
